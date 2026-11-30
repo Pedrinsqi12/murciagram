@@ -1,0 +1,38 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Optimizar imágenes (raw → img)",
+      "detail": "Genera las versiones -mobile (400px) y -desktop (1000px) de cada imagen de assets/raw en assets/img",
+      "type": "shell",
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "shell": {
+          "executable": "bash",
+          "args": ["-c"]
+        }
+      },
+      "command": "mkdir -p assets/img && for f in assets/raw/*.jpg assets/raw/*.jpeg assets/raw/*.png; do [ -e \"$f\" ] || continue; n=$(basename \"$f\" | sed 's/\\.[^.]*$//'); magick \"$f\" -auto-orient -strip -resize '400x>' -quality 75 \"assets/img/$n-mobile.jpg\"; magick \"$f\" -auto-orient -strip -resize '1000x>' -quality 82 \"assets/img/$n-desktop.jpg\"; echo \"✔ $n\"; done",
+      "windows": {
+        "options": {
+          "cwd": "${workspaceFolder}",
+          "shell": {
+            "executable": "powershell.exe",
+            "args": ["-NoProfile", "-Command"]
+          }
+        },
+        "command": "New-Item -ItemType Directory -Force assets/img | Out-Null; Get-ChildItem assets/raw -File -Recurse -Include *.jpg,*.jpeg,*.png | ForEach-Object { magick $_.FullName -auto-orient -strip -resize '400x>' -quality 75 ('assets/img/' + $_.BaseName + '-mobile.jpg'); magick $_.FullName -auto-orient -strip -resize '1000x>' -quality 82 ('assets/img/' + $_.BaseName + '-desktop.jpg'); Write-Host ('OK ' + $_.BaseName) }"
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}
